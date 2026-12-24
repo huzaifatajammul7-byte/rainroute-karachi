@@ -15,6 +15,26 @@ export default async function handler(req: any, res: any) {
       throw err;
     });
   }
-  await ready;
+  try {
+    await ready;
+  } catch (err) {
+    // Honest, diagnosable failure instead of a bare FUNCTION_INVOCATION_FAILED.
+    // Strip any connection string so credentials can never leak in the message.
+    const message = String((err as Error)?.message || err).replace(
+      /mongodb(\+srv)?:\/\/[^\s"']+/gi,
+      'mongodb://<redacted>',
+    );
+    console.error('[RainRoute] DB connection failed:', message);
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        success: false,
+        message: 'Database connection failed. Check MONGODB_URI, Atlas Network Access (0.0.0.0/0) and the database user password.',
+        error: message.slice(0, 300),
+      }),
+    );
+    return;
+  }
   return app(req, res);
 }
