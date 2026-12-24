@@ -51,10 +51,15 @@ const SEED_REPORTS: SeedReport[] = [
 /** Seeds demo data if the DB is empty (or always upserts areas/demo users when SEED_DEMO=true). */
 export const seedDemoData = async (force = false): Promise<{ seeded: boolean; reason: string }> => {
   // Keep the owner's demo accounts named correctly even on existing DBs.
-  await User.updateMany(
-    { email: { $in: ['citizen@rainroute.pk', 'admin@rainroute.pk'] } },
-    { $set: { name: 'Muhammad Huzaifa' } },
-  );
+  // Non-fatal: a read-only DB user must not take the whole API down.
+  try {
+    await User.updateMany(
+      { email: { $in: ['citizen@rainroute.pk', 'admin@rainroute.pk'] } },
+      { $set: { name: 'Muhammad Huzaifa' } },
+    );
+  } catch (err) {
+    console.warn('[RainRoute] Demo user name sync skipped:', (err as Error).message);
+  }
   const [userCount, reportCount] = await Promise.all([User.countDocuments(), Report.countDocuments()]);
   if (!force && userCount > 0 && reportCount > 0) {
     return { seeded: false, reason: 'database already has data' };
