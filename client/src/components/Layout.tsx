@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {InstallAppButton} from './InstallApp'
 import {Link,NavLink,Outlet,useNavigate} from 'react-router-dom'
 import {AnimatePresence,motion} from 'framer-motion'
 import {useQueryClient} from '@tanstack/react-query'
@@ -47,11 +48,11 @@ export function Layout(){
         <div className="hidden items-center gap-2 lg:flex">
           {user?<>
             {roleLink&&<Link className="btn btn-ghost !py-2" to={roleLink[0] as string}>{(()=>{const I=roleLink[2] as any;return <I size={16}/>})()}{roleLink[1]}</Link>}
-            <Link className="btn btn-ghost !py-2" to="/dashboard"><LayoutDashboard size={16}/>Dashboard</Link>
+            <Link className="btn btn-ghost !py-2" to="/dashboard"><LayoutDashboard size={16}/>Dashboard</Link><InstallAppButton/>
             <Link className="rounded-lg p-2 hover:bg-white/10" to="/dashboard/notifications" aria-label="Notifications"><Bell size={19}/></Link>
             <button className="rounded-lg p-2 hover:bg-white/10" aria-label="Log out" onClick={()=>{logout();nav('/')}}><LogOut size={19}/></button>
             <span className="max-w-[130px] truncate text-sm font-semibold">{user.name}</span></>
-          :<><Link className="btn btn-ghost !py-2" to="/login">Log in</Link><Link className="btn btn-primary !py-2" to="/register">Report a hazard</Link></>}
+          :<><InstallAppButton/><Link className="btn btn-ghost !py-2" to="/login">Log in</Link><Link className="btn btn-primary !py-2" to="/register">Report a hazard</Link></>}
         </div>
         <button className="rounded-lg p-2 lg:hidden" onClick={()=>setOpen(!open)} aria-label="Menu">{open?<X/>:<Menu/>}</button>
       </div>
@@ -61,6 +62,7 @@ export function Layout(){
           {roleLink&&<Link onClick={()=>setOpen(false)} className="block rounded-lg px-3 py-2.5 font-semibold" to={roleLink[0] as string}>{roleLink[1]}</Link>}
           <button className="block px-3 py-2.5 font-semibold" onClick={()=>{logout();setOpen(false);nav('/')}}>Log out ({user.name})</button></>
         :<div className="flex gap-2 pt-2"><Link onClick={()=>setOpen(false)} className="btn btn-ghost flex-1" to="/login">Log in</Link><Link onClick={()=>setOpen(false)} className="btn btn-primary flex-1" to="/register">Register</Link></div>}
+        <div className="pt-3"><InstallAppButton className="btn btn-primary w-full justify-center"/></div>
         </div></motion.nav>}</AnimatePresence>
     </header>
     {offline&&<div className="border-b border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-center text-sm text-amber-200">
