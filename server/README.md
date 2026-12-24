@@ -137,8 +137,4 @@ public/placeholders/  labeled simulated-evidence SVGs
 
 ## Deployment notes
 
-- Backend (Render): build `npm run build`, start `npm start`, set
-  `NODE_ENV=production`, `MONGODB_URI` (Atlas), `JWT_SECRET`, `CLIENT_URL`,
-  `PUBLIC_BASE_URL`, optional `GEMINI_API_KEY` / `CLOUDINARY_*`.
-- Note: local-disk uploads do not persist on ephemeral hosts — configure
-  Cloudinary for production image storage.
+- Backend (Vercel serverless): root directory `server`, entry `api/index.ts`; see ../docs/DEPLOYMENT.md.

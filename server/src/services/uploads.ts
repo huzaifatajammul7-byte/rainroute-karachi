@@ -6,7 +6,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { cloudinaryConfigured, env } from '../config/env';
 import { absoluteUrl } from '../utils/http';
 
-export const uploadDir = path.join(__dirname, '..', '..', 'uploads');
+export const uploadDir = process.env.VERCEL ? '/tmp/rrk-uploads' : path.join(__dirname, '..', '..', 'uploads');
 
 const extFor = (mime: string) =>
   ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' } as Record<string, string>)[mime] || '.jpg';

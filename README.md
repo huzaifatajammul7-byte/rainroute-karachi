@@ -23,7 +23,7 @@ An AI-powered civic-tech platform that helps Karachi residents identify waterlog
 | Frontend | React, Vite, TypeScript, Tailwind CSS, Framer Motion, React Router, TanStack Query, React Hook Form + Zod, Lucide, Leaflet, Recharts |
 | Backend | Node.js, Express, TypeScript, MongoDB + Mongoose, Socket.IO, JWT, Zod, Multer |
 | Integrations | Google Gemini API, Cloudinary (optional), OpenStreetMap + OSRM |
-| Deployment | Vercel (frontend), Render (backend), MongoDB Atlas |
+| Deployment | Vercel (frontend + backend serverless), MongoDB Atlas |
 
 ## Quick start (local demo)
 
@@ -60,11 +60,11 @@ Copy `server/.env.example` → `server/.env` and `client/.env.example` → `clie
 - `MONGODB_URI` — MongoDB Atlas connection string (**required in production**; the server refuses to start without it when `NODE_ENV=production`)
 - `JWT_SECRET` — long random string
 - `GEMINI_API_KEY` — enables real Gemini analysis (optional; honest fallback otherwise)
-- `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` — enables cloud image storage (optional; local disk otherwise — note Render's disk is ephemeral)
+- `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` — enables cloud image storage (optional; local disk otherwise — note serverless disk is ephemeral)
 - `CLIENT_URL` — deployed frontend origin for CORS/sockets
-- `VITE_API_URL` (client) — deployed backend API, e.g. `https://rainroute-api.onrender.com/api/v1`
+- `VITE_API_URL` (client) — deployed backend API, e.g. `https://rainroute-karachi-api.vercel.app/api/v1`
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step Vercel + Render + Atlas deployment, and [docs/API.md](docs/API.md) for the API reference.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step Vercel + Atlas deployment, and [docs/API.md](docs/API.md) for the API reference.
 
 ## Project structure
 

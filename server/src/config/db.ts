@@ -23,11 +23,13 @@ export const connectDb = async (): Promise<void> => {
     // external account. Set MONGODB_URI to use Atlas instead.
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     if (process.env.LOCAL_DB_EPHEMERAL === 'true') {
-      // Ephemeral demo mode for hosts with non-persistent disks (e.g. Render
-      // free tier): real MongoDB in memory, seeded on boot, data resets on
+      // Ephemeral demo mode for serverless hosts (e.g. Vercel functions): real MongoDB in memory, seeded on boot, data resets on
       // restart/redeploy. Use MONGODB_URI (Atlas) for permanent data.
       const server = await MongoMemoryServer.create({
         instance: { storageEngine: 'ephemeralForTest' },
+        ...(process.env.VERCEL
+          ? { binary: { downloadDir: '/tmp/mongodb-binaries' } }
+          : {}),
       });
       memoryServer = server;
       await mongoose.connect(server.getUri('rainroute-karachi'));

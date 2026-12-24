@@ -31,7 +31,12 @@ export const createApp = () => {
 
   fs.mkdirSync(uploadDir, { recursive: true });
   app.use('/uploads', express.static(uploadDir));
-  app.use('/placeholders', express.static(path.join(__dirname, '..', 'public', 'placeholders')));
+  const placeholdersDir = [
+    path.join(__dirname, '..', 'public', 'placeholders'),
+    path.join(process.cwd(), 'public', 'placeholders'),
+    path.join(process.cwd(), 'server', 'public', 'placeholders'),
+  ].find((d) => fs.existsSync(d));
+  if (placeholdersDir) app.use('/placeholders', express.static(placeholdersDir));
 
   app.use(
     '/api/v1',

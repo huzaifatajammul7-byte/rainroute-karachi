@@ -18,16 +18,21 @@ export function Layout(){
   const qc=useQueryClient();const nav=useNavigate()
   useEffect(()=>{
     const token=localStorage.getItem('rrk_token')
-    const socket=io(SOCKET_URL,{auth:token?{token}:undefined,transports:['websocket','polling'],reconnectionAttempts:5,timeout:6000})
+    const socket=io(SOCKET_URL,{auth:token?{token}:undefined,transports:['websocket','polling'],reconnectionAttempts:2,timeout:6000})
     const show=(msg:string)=>{setBanner(msg);setTimeout(()=>setBanner(null),6500)}
     socket.on('connect',()=>setOffline(false))
-    socket.on('connect_error',()=>setOffline(true))
+    // Real-time sockets need a long-lived server; on serverless hosting they
+    // may be unavailable, so poll for updates and judge "offline" by the
+    // API health endpoint instead of the socket.
+    const poll=setInterval(()=>qc.invalidateQueries(),30000)
+    const health=()=>fetch(`${API_URL}/health`).then(r=>setOffline(!r.ok)).catch(()=>setOffline(true))
+    health();const healthTimer=setInterval(health,30000)
     socket.on('report:new',(r:any)=>{qc.invalidateQueries();show(`New report: ${r?.title||'a hazard was reported in Karachi'}`)})
     socket.on('report:updated',()=>{qc.invalidateQueries();show('A report status was updated.')})
     socket.on('verification:updated',()=>{qc.invalidateQueries();show('Community verification updated.')})
     socket.on('alert:new',(a:any)=>{qc.invalidateQueries({queryKey:['alerts']});show(`Alert: ${a?.title||'new area alert'}`)})
     socket.on('notification:new',(n:any)=>{qc.invalidateQueries({queryKey:['notifications']});show(n?.title||n?.message||'You have a new notification.')})
-    return ()=>{socket.disconnect()}
+    return ()=>{socket.disconnect();clearInterval(poll);clearInterval(healthTimer)}
   },[qc,user?._id])
   const roleLink:[string,string,any]|null=user?.role==='field-officer'?['/officer','Officer',Siren]:(user?.role==='admin'||user?.role==='super-admin')?['/admin','Admin',Shield]:null
   return <div className="rain-bg min-h-screen">
