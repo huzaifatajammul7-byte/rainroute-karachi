@@ -18,10 +18,10 @@ export const KARACHI_AREAS = [
 export const DEMO_PASSWORD = 'RainRoute123!';
 
 const DEMO_USERS = [
-  { name: 'Ayesha Khan', email: 'citizen@rainroute.pk', role: 'citizen', area: 'North Nazimabad', phone: '0300-1234567' },
+  { name: 'Muhammad Huzaifa', email: 'citizen@rainroute.pk', role: 'citizen', area: 'North Nazimabad', phone: '0300-1234567' },
   { name: 'Bilal Ahmed', email: 'volunteer@rainroute.pk', role: 'volunteer', area: 'Gulshan-e-Iqbal', phone: '0301-2345678' },
   { name: 'Inspector Raza', email: 'officer@rainroute.pk', role: 'field-officer', area: 'Federal B Area', phone: '0302-3456789' },
-  { name: 'Sara Malik', email: 'admin@rainroute.pk', role: 'admin', area: 'Saddar', phone: '0303-4567890' },
+  { name: 'Muhammad Huzaifa', email: 'admin@rainroute.pk', role: 'admin', area: 'Saddar', phone: '0303-4567890' },
   { name: 'Huzaifa Admin', email: 'super@rainroute.pk', role: 'super-admin', area: 'Clifton', phone: '0304-5678901' },
 ] as const;
 
@@ -50,6 +50,11 @@ const SEED_REPORTS: SeedReport[] = [
 
 /** Seeds demo data if the DB is empty (or always upserts areas/demo users when SEED_DEMO=true). */
 export const seedDemoData = async (force = false): Promise<{ seeded: boolean; reason: string }> => {
+  // Keep the owner's demo accounts named correctly even on existing DBs.
+  await User.updateMany(
+    { email: { $in: ['citizen@rainroute.pk', 'admin@rainroute.pk'] } },
+    { $set: { name: 'Muhammad Huzaifa' } },
+  );
   const [userCount, reportCount] = await Promise.all([User.countDocuments(), Report.countDocuments()]);
   if (!force && userCount > 0 && reportCount > 0) {
     return { seeded: false, reason: 'database already has data' };
