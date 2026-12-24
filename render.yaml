@@ -28,4 +28,10 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: SEED_DEMO
-        value: "false" # set true once for a labeled demo dataset, then back to false
+        value: "false"
+      # Demo mode until Atlas is connected: ephemeral seeded DB (resets on
+      # restart). Remove these two once MONGODB_URI is set.
+      - key: ALLOW_LOCAL_DB
+        value: "true"
+      - key: LOCAL_DB_EPHEMERAL
+        value: "true"
