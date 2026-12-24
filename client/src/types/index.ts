@@ -1,0 +1,6 @@
+export type Role='citizen'|'volunteer'|'field-officer'|'admin'|'super-admin'
+export interface User{_id:string;name:string;email:string;role:Role;phone?:string;area?:string;savedRoutes?:any[];createdAt?:string}
+export interface Report{_id:string;trackingId?:string;title:string;description:string;category:string;severity:string;status:string;address?:string;area?:string;location?:{type:string;coordinates:[number,number]};imageUrl?:string;roadCondition?:string;verificationCount?:number;goneCount?:number;flagCount?:number;simulated?:boolean;createdAt?:string;updatedAt?:string;user?:{name?:string;area?:string}|string;aiAnalysis?:any;assignedTo?:any}
+export interface Analytics{totalReports:number;verifiedIncidents:number;activeHazards:number;resolvedIncidents:number;byCategory:{name:string;value:number}[];bySeverity:{name:string;value:number}[];byArea:{name:string;value:number}[];trend:{date:string;reports:number;resolved:number}[];avgResolutionHours?:number}
+export interface AlertItem{_id:string;title:string;message?:string;description?:string;area?:string;severity?:string;createdAt?:string;active?:boolean}
+export interface NotificationItem{_id:string;title?:string;message?:string;type?:string;read?:boolean;isRead?:boolean;createdAt?:string;report?:string}

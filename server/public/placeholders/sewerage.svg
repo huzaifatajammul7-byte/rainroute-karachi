@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#g)"/>
+<g fill="none" stroke="#e0f2fe" stroke-opacity="0.55" stroke-width="6">
+<path d="M0 470 Q 150 420 300 470 T 600 470 T 900 470 T 1200 470"/>
+<path d="M0 530 Q 150 480 300 530 T 600 530 T 900 530 T 1200 530"/>
+<path d="M0 590 Q 150 540 300 590 T 600 590 T 900 590 T 1200 590"/></g>
+<g stroke="#bae6fd" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round">
+<line x1="90" y1="60" x2="72" y2="112"/><line x1="90" y1="170" x2="72" y2="222"/><line x1="200" y1="60" x2="182" y2="112"/><line x1="200" y1="170" x2="182" y2="222"/><line x1="310" y1="60" x2="292" y2="112"/><line x1="310" y1="170" x2="292" y2="222"/><line x1="420" y1="60" x2="402" y2="112"/><line x1="420" y1="170" x2="402" y2="222"/><line x1="530" y1="60" x2="512" y2="112"/><line x1="530" y1="170" x2="512" y2="222"/><line x1="640" y1="60" x2="622" y2="112"/><line x1="640" y1="170" x2="622" y2="222"/><line x1="750" y1="60" x2="732" y2="112"/><line x1="750" y1="170" x2="732" y2="222"/><line x1="860" y1="60" x2="842" y2="112"/><line x1="860" y1="170" x2="842" y2="222"/><line x1="970" y1="60" x2="952" y2="112"/><line x1="970" y1="170" x2="952" y2="222"/><line x1="1080" y1="60" x2="1062" y2="112"/><line x1="1080" y1="170" x2="1062" y2="222"/><line x1="1190" y1="60" x2="1172" y2="112"/><line x1="1190" y1="170" x2="1172" y2="222"/>
+</g>
+<text x="60" y="330" font-family="Arial, sans-serif" font-size="64" font-weight="bold" fill="#ffffff">RAINROUTE KARACHI</text>
+<text x="60" y="395" font-family="Arial, sans-serif" font-size="40" fill="#e0f2fe">Sewerage Overflow</text>
+<rect x="60" y="60" width="430" height="52" rx="26" fill="#f59e0b"/>
+<text x="275" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#111827">SIMULATED DEMO EVIDENCE</text>
+</svg>

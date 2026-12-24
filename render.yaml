@@ -1,0 +1,31 @@
+# Render blueprint for the RainRoute Karachi backend.
+# Frontend deploys separately on Vercel (root directory: client).
+services:
+  - type: web
+    name: rainroute-karachi-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # MongoDB Atlas connection string (required)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # e.g. https://rainroute-karachi.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false # optional; AI fallback runs without it
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false # optional; local uploads otherwise (ephemeral on Render)
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SEED_DEMO
+        value: "false" # set true once for a labeled demo dataset, then back to false
