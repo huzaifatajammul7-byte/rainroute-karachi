@@ -4,7 +4,7 @@ import { CATEGORIES, REPORT_STATUSES, ROAD_CONDITIONS, ROLES, SEVERITIES } from 
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(8).max(128),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128).regex(/[A-Za-z]/, 'Password must contain a letter').regex(/[0-9]/, 'Password must contain a number'),
   phone: z.string().trim().max(30).optional(),
   area: z.string().trim().max(80).optional(),
 });

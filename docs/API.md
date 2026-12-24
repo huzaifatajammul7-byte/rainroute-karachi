@@ -3,18 +3,27 @@
 Base URL: `/api/v1` · Responses: `{ success: true, data }` or `{ success: false, message, errors? }`
 Auth: `Authorization: Bearer <JWT>` (also set as httpOnly cookie on login/register).
 
-## Public
+## Public (no login)
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/health` | Status, DB, AI/Cloudinary configured flags |
-| GET | `/reports` | List/filter reports (`category, severity, status, area, search, page, limit, sort`; `mine=true` requires auth) |
+| GET | `/reports` 🔒 | List/filter reports (`category, severity, status, area, search, page, limit, sort`; `mine=true` requires auth) |
 | GET | `/reports/nearby?lat&lng&radiusKm` | Reports near a point (2dsphere) |
-| GET | `/reports/:id` | Report by Mongo ID or tracking ID |
-| GET | `/analytics/overview` | Totals, by category/severity/area, 14-day trend, avg resolution |
-| GET | `/alerts` | Active area alerts |
-| GET | `/areas` | Karachi areas with center coordinates |
-| POST | `/routes/plan` | `{start:{lat,lng}, destination:{lat,lng}, mode}` → OSRM routes + hazard risk score. Never claims a route is safe; 502 if routing provider fails. |
+| GET | `/reports/:id` 🔒 | Report by Mongo ID or tracking ID |
+| GET | `/analytics/overview` 🔒 | Totals, by category/severity/area, 14-day trend, avg resolution |
+| GET | `/alerts` 🔒 | Active area alerts |
+| GET | `/areas` 🔒 | Karachi areas with center coordinates |
+| POST | `/routes/plan` 🔒 | `{start:{lat,lng}, destination:{lat,lng}, mode}` → OSRM routes + hazard risk score. Never claims a route is safe; 502 if routing provider fails. |
+
+## Access model
+
+The platform is **login-gated**: only `GET /health`, `POST /auth/register` and
+`POST /auth/login` are public. Reports, analytics, alerts, areas, route
+planning, AI and everything else require a Bearer JWT (401 otherwise).
+Guests see the landing/how-it-works pages only.
+
+🔒 = login required (Bearer JWT), like everything below.
 
 ## Auth & citizen
 

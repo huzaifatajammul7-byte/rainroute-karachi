@@ -5,11 +5,13 @@ import {motion} from 'framer-motion'
 import {useForm} from 'react-hook-form'
 import {zodResolver} from '@hookform/resolvers/zod'
 import {z} from 'zod'
-import {Droplets,Map,Route,Sparkles,Users,ShieldCheck,AlertTriangle,CheckCircle2,Camera,Brain,Radio,ArrowRight,Mail,Send} from 'lucide-react'
+import {Droplets,Map,Route,Sparkles,Users,ShieldCheck,AlertTriangle,CheckCircle2,Camera,Brain,Radio,ArrowRight,Mail,Send,Lock,Phone,MessageCircle,BellRing,BarChart3,Siren,LogIn,UserPlus,ClipboardCheck} from 'lucide-react'
 import {api,normalizeList} from '../services/api'
 import type {Report,Analytics,AlertItem} from '../types'
 import {Page,Stat,SectionTitle,ReportCard,LoadingGrid,ErrorState,Empty,fadeUp,Badge} from '../components/ui'
 import {ReportsMap} from '../components/Map'
+import {useAuth} from '../contexts/AuthContext'
+import {Skeleton} from '../components/ui'
 import {timeAgo} from '../utils/format'
 
 export const useReports=(params:Record<string,any>={},key='reports')=>useQuery({
@@ -18,7 +20,132 @@ export const useReports=(params:Record<string,any>={},key='reports')=>useQuery({
     return normalizeList<Report>(await api(`/reports?${q}`))}})
 export const useAnalytics=()=>useQuery({queryKey:['analytics'],queryFn:()=>api<Analytics>('/analytics/overview')})
 
+
+const CONTACT_CARDS=[
+ [Mail,'Email us','huzaifatajammul7@gmail.com','mailto:huzaifatajammul7@gmail.com?subject=RainRoute%20Karachi%20enquiry','text-cyan-300'],
+ [MessageCircle,'WhatsApp chat','+92 325 8110049','https://wa.me/923258110049','text-emerald-400'],
+ [Phone,'Call / SIM','+92 325 8110049','tel:+923258110049','text-blue-300'],
+]
+
+function GuestHome(){
+  const features=[
+   [Map,'Live hazard map','Waterlogged roads, blocked drains and flooding pins across Karachi, colored by severity and labeled by freshness.'],
+   [Brain,'AI photo analysis','Upload a photo and Gemini suggests the category, severity and a clear English summary — Roman Urdu and Urdu included.'],
+   [Route,'Safe-route intelligence','Compare real routes by the reported hazards along each one, with a transparent 0–100 risk score.'],
+   [ClipboardCheck,'Community verification','Neighbors confirm, update or flag every report — one transparent vote per person.'],
+   [Siren,'Field-officer response','Admins assign officers who inspect with photo evidence; completion is verified before a report closes.'],
+   [BarChart3,'Alerts & analytics','Area alerts, notifications and city-wide patterns by area, category and severity.'],
+  ]
+  const steps=[
+   [UserPlus,'1 · Create your free account','Register in under a minute with your name, email and password.'],
+   [Map,'2 · See what is happening','Open the live map, alerts and latest reports for your area.'],
+   [Camera,'3 · Report & verify','Photograph a hazard, drop a pin, and confirm your neighbors’ reports.'],
+   [Route,'4 · Travel warned','Check your route before you leave and avoid reported danger.'],
+  ]
+  const audiences=[
+   [Users,'Citizens','Report hazards near your home and check conditions before every journey.'],
+   [ShieldCheck,'Volunteers','Verify reports in your neighborhood so warnings stay accurate and fresh.'],
+   [Siren,'Field officers','Receive assignments, inspect sites and submit photo evidence of the fix.'],
+   [BarChart3,'Admins','Verify incidents, dispatch officers, broadcast alerts and read city analytics.'],
+  ]
+  return <>
+  <section className="relative overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 opacity-60" style={{background:'radial-gradient(600px 300px at 75% 20%,rgba(34,211,238,.25),transparent),radial-gradient(500px 260px at 15% 80%,rgba(37,99,235,.3),transparent)'}}/>
+    <div className="relative mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 lg:px-8 lg:pt-24">
+      <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}}><Badge><span className="pulse-dot h-2 w-2 rounded-full bg-cyan-300"/>Civic intelligence for Karachi · Water &amp; Rain</Badge></motion.div>
+      <motion.h1 initial={{opacity:0,y:26}} animate={{opacity:1,y:0}} transition={{delay:.08}} className="mt-6 font-display text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-7xl">
+        Know the <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">danger</span><br/>before you reach it.</motion.h1>
+      <motion.p initial={{opacity:0,y:26}} animate={{opacity:1,y:0}} transition={{delay:.16}} className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
+        RainRoute Karachi is a community-powered warning system for waterlogged roads, blocked drains and flooding.
+        Residents report hazards with photos, AI helps classify them, neighbors verify them — and you check the live map
+        and your route before you travel.</motion.p>
+      <motion.div initial={{opacity:0,y:26}} animate={{opacity:1,y:0}} transition={{delay:.24}} className="mt-9 flex flex-wrap justify-center gap-3">
+        <Link to="/register" className="btn btn-primary !px-7 !py-3.5 text-base"><UserPlus size={19}/>Create free account</Link>
+        <Link to="/login" className="btn btn-ghost !px-7 !py-3.5 text-base"><LogIn size={19}/>Log in</Link>
+      </motion.div>
+      <motion.div initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.34}} className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
+        {[ShieldCheck,Users,BellRing].map((Icon,i)=><span key={i} className="flex items-center gap-2"><Icon size={16} className="text-cyan-300"/>
+          {['Free for every Karachi resident','Community-verified reports','AI assists — humans decide'][i]}</span>)}
+      </motion.div>
+      <p className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-sm text-amber-200/90"><Lock size={15} className="shrink-0"/>
+        The live map, reports and route planner open after login — this page explains what RainRoute is and how it works.</p>
+    </div>
+  </section>
+
+  <Page>
+    <section><SectionTitle eyebrow="What is RainRoute Karachi" title="The first person who sees a hazard warns everyone behind them"
+      text="Every monsoon, Karachi residents discover flooded underpasses and submerged streets by driving into them. RainRoute turns street-level evidence — a photo, a pin, a short description in English, Urdu or Roman Urdu — into labeled, verifiable warnings the whole city can act on."/>
+      <div className="grid gap-5 md:grid-cols-3">{[
+        [Camera,'Report in seconds','GPS or map pin, a photo, and a few words. Every report gets a unique tracking ID.'],
+        [Brain,'AI assists, humans decide','Gemini suggests category and severity. It never verifies a report or declares a road safe.'],
+        [Route,'Travel with warnings','Verified reports power the live map, area alerts and hazard-aware route comparisons.'],
+      ].map(([Icon,t,d]:any)=><motion.div key={t} {...fadeUp} className="glass rounded-2xl p-6">
+        <span className="inline-flex rounded-xl bg-cyan-400/10 p-3 text-cyan-300"><Icon/></span>
+        <h3 className="mt-4 font-display text-lg font-bold">{t}</h3><p className="mt-2 text-sm text-slate-400">{d}</p></motion.div>)}</div>
+    </section>
+
+    <section className="mt-20"><SectionTitle eyebrow="Inside the platform" title="Everything that opens after you log in"/>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{features.map(([Icon,t,d]:any)=>
+        <motion.div key={t} {...fadeUp} className="glass group rounded-2xl p-6 transition hover:border-cyan-300/40">
+          <div className="flex items-start justify-between"><span className="inline-flex rounded-xl bg-cyan-400/10 p-3 text-cyan-300"><Icon/></span>
+          <span className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-400"><Lock size={11}/>After login</span></div>
+          <h3 className="mt-4 font-display font-bold">{t}</h3><p className="mt-2 text-sm text-slate-400">{d}</p></motion.div>)}</div>
+    </section>
+
+    <section className="mt-20"><SectionTitle eyebrow="How it works" title="From sign-up to safer journeys"/>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([Icon,t,d]:any)=>
+        <motion.div key={t} {...fadeUp} className="glass rounded-2xl p-6"><span className="inline-flex rounded-xl bg-cyan-400/10 p-3 text-cyan-300"><Icon/></span>
+        <h3 className="mt-4 font-display font-bold">{t}</h3><p className="mt-2 text-sm text-slate-400">{d}</p></motion.div>)}</div>
+      <div className="mt-6 text-center"><Link to="/how-it-works" className="btn btn-ghost">Read the full pipeline <ArrowRight size={16}/></Link></div>
+    </section>
+
+    <section className="mt-20"><SectionTitle eyebrow="Who it is for" title="One platform, four roles"/>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{audiences.map(([Icon,t,d]:any)=>
+        <motion.div key={t} {...fadeUp} className="glass rounded-2xl p-6"><Icon className="text-cyan-300"/>
+        <h3 className="mt-4 font-display font-bold">{t}</h3><p className="mt-2 text-sm text-slate-400">{d}</p></motion.div>)}</div>
+    </section>
+
+    <section className="mt-20 grid items-start gap-8 lg:grid-cols-2">
+      <motion.div {...fadeUp} className="glass rounded-3xl p-7">
+        <h3 className="flex items-center gap-2 font-display text-xl font-bold"><ShieldCheck className="text-cyan-300"/>Trust &amp; safety rules</h3>
+        <ul className="mt-4 space-y-3 text-sm text-slate-300">{[
+          'Unknown or unreported areas are never shown as “safe”.',
+          'Simulated demo reports are always labeled — never blended with real incidents.',
+          'AI never verifies an incident or declares a route safe; people stay accountable.',
+          'Outdated reports are labeled so you can judge freshness before trusting them.',
+          'Role-based access: citizens, volunteers, officers and admins each see only their tools.',
+        ].map(x=><li key={x} className="flex gap-2.5"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-emerald-300"/>{x}</li>)}</ul>
+      </motion.div>
+      <motion.div {...fadeUp}>
+        <SectionTitle eyebrow="Talk to us" title="Questions? Reach the team directly"
+          text="Email, WhatsApp or a plain phone call — whichever is easiest for you."/>
+        <div className="space-y-3">{CONTACT_CARDS.map(([Icon,l,v,href,cls]:any)=>
+          <a key={l} href={href} {...(href.startsWith('http')?{target:'_blank',rel:'noopener noreferrer'}:{})}
+            className="glass flex items-center gap-4 rounded-2xl p-4 transition hover:border-cyan-300/40">
+            <span className={`inline-flex rounded-xl bg-white/5 p-3 ${cls}`}><Icon size={20}/></span>
+            <span><span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">{l}</span>
+            <span className="font-bold text-white">{v}</span></span>
+            <ArrowRight size={17} className="ml-auto text-slate-500"/></a>)}</div>
+      </motion.div>
+    </section>
+
+    <motion.section {...fadeUp} className="mt-20 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 p-8 text-center sm:p-12">
+      <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold sm:text-4xl">See water where it shouldn't be? Warn the next person.</h2>
+      <p className="mx-auto mt-3 max-w-xl text-blue-100">Create your free account to open the live map, check your route and report hazards in your area.</p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3"><Link to="/register" className="btn bg-white !px-7 !py-3.5 text-blue-800"><UserPlus size={18}/>Create free account</Link>
+      <Link to="/login" className="btn border border-white/50 !px-7 !py-3.5 text-white"><LogIn size={18}/>Log in</Link></div>
+    </motion.section>
+  </Page></>
+}
+
 export function Home(){
+  const {user,loading}=useAuth()
+  if(loading)return <Page><Skeleton className="h-[420px]"/><div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {[0,1,2,3].map(i=><Skeleton key={i} className="h-32"/>)}</div></Page>
+  return user?<MemberHome/>:<GuestHome/>
+}
+
+function MemberHome(){
   const stats=useAnalytics();const latest=useReports({limit:6,page:1},'latest')
   const alerts=useQuery({queryKey:['alerts'],queryFn:async()=>normalizeList<AlertItem>(await api('/alerts')).items})
   const a=stats.data
@@ -136,7 +263,7 @@ export function About(){
     text="Every monsoon, Karachi residents discover flooded underpasses, submerged streets and overflowing drains by driving into them. RainRoute Karachi exists so the first person who sees a hazard can warn everyone behind them."/>
     <div className="grid gap-5 md:grid-cols-3">{[
       ['The problem','Waterlogging and drainage failures are hyper-local and fast-changing. Official information rarely reaches a driver in time.'],
-      ['Our approach','Community evidence + AI assistance + accountable admin/officer workflows, on an open map anyone can read without an account.'],
+      ['Our approach','Community evidence + AI assistance + accountable admin/officer workflows, on a members-only live map that opens after login, so reports stay accountable.'],
       ['The vision','A trusted, real-time water-hazard layer for Karachi that helps residents, responders and the city make better decisions during heavy rain.'],
     ].map(([t,d])=><motion.div key={t} {...fadeUp} className="glass rounded-2xl p-6"><h3 className="font-display font-bold">{t}</h3><p className="mt-2 text-sm text-slate-400">{d}</p></motion.div>)}</div>
     <div className="glass mt-8 rounded-2xl p-6 text-sm leading-relaxed text-slate-300">
@@ -152,16 +279,20 @@ export function Contact(){
     localStorage.setItem('rrk_contact_messages',JSON.stringify(prev));setDone(true)}
   return <Page><SectionTitle eyebrow="Contact" title="Talk to the RainRoute team"/>
     <div className="grid gap-8 lg:grid-cols-5">
-      <div className="glass h-fit rounded-2xl p-6 lg:col-span-2"><Mail className="text-cyan-300"/>
-        <h3 className="mt-3 font-display font-bold">Email us directly</h3>
-        <p className="mt-2 text-sm text-slate-400">The fastest, guaranteed route:</p>
-        <a className="mt-2 inline-block font-bold text-cyan-300 hover:underline" href="mailto:hello@rainroute-karachi.example?subject=RainRoute%20Karachi%20enquiry">hello@rainroute-karachi.example</a>
-        <p className="mt-4 text-xs text-slate-500">For emergencies or life-threatening flooding, contact local emergency services first — RainRoute is an information platform, not an emergency service.</p></div>
+      <div className="space-y-3 lg:col-span-2">
+        {CONTACT_CARDS.map(([Icon,l,v,href,cls]:any)=>
+          <a key={l} href={href} {...(href.startsWith('http')?{target:'_blank',rel:'noopener noreferrer'}:{})}
+            className="glass flex items-center gap-4 rounded-2xl p-5 transition hover:border-cyan-300/40">
+            <span className={`inline-flex rounded-xl bg-white/5 p-3 ${cls}`}><Icon size={21}/></span>
+            <span><span className="block text-xs font-semibold uppercase tracking-wider text-slate-500">{l}</span>
+            <span className="break-all font-bold text-white">{v}</span></span>
+            <ArrowRight size={17} className="ml-auto shrink-0 text-slate-500"/></a>)}
+        <p className="px-1 pt-1 text-xs text-slate-500">WhatsApp and calls both reach us on the same number. For emergencies or life-threatening flooding, contact local emergency services first — RainRoute is an information platform, not an emergency service.</p></div>
       <div className="glass rounded-2xl p-6 lg:col-span-3">
         {done?<div className="py-8 text-center"><CheckCircle2 className="mx-auto text-emerald-300" size={40}/>
           <h3 className="mt-3 font-display text-xl font-bold">Saved on this device</h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">There is no contact endpoint in the API yet, so your message was stored locally in this browser only — it has <b>not</b> been sent. Use the email link to actually reach us, or open your mail app with it pre-filled:</p>
-          <a className="btn btn-primary mt-5" href={`mailto:hello@rainroute-karachi.example?subject=${encodeURIComponent(getValues('subject')||'')}&body=${encodeURIComponent(getValues('message')||'')}`}>Open in mail app</a>
+          <a className="btn btn-primary mt-5" href={`mailto:huzaifatajammul7@gmail.com?subject=${encodeURIComponent(getValues('subject')||'')}&body=${encodeURIComponent(getValues('message')||'')}`}>Open in mail app</a>
           <button className="btn btn-ghost ml-2 mt-5" onClick={()=>setDone(false)}>Write another</button></div>
         :<form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">

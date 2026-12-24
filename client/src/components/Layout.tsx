@@ -3,11 +3,13 @@ import {Link,NavLink,Outlet,useNavigate} from 'react-router-dom'
 import {AnimatePresence,motion} from 'framer-motion'
 import {useQueryClient} from '@tanstack/react-query'
 import {io} from 'socket.io-client'
-import {CloudRain,Menu,X,Bell,LogOut,LayoutDashboard,Shield,Siren,WifiOff} from 'lucide-react'
+import {CloudRain,Menu,X,Bell,LogOut,LayoutDashboard,Shield,Siren,WifiOff,MessageCircle,Mail,Phone} from 'lucide-react'
 import {useAuth} from '../contexts/AuthContext'
 import {SOCKET_URL,API_URL} from '../services/api'
 
-const links=[['/','Home'],['/map','Live Map'],['/reports','Reports'],['/routes','Safe Routes'],['/how-it-works','How It Works'],['/about','About'],['/contact','Contact']]
+const guestLinks=[['/','Home'],['/how-it-works','How It Works'],['/about','About'],['/contact','Contact']]
+const memberLinks=[['/','Home'],['/map','Live Map'],['/reports','Reports'],['/routes','Safe Routes'],['/how-it-works','How It Works'],['/about','About'],['/contact','Contact']]
+export const CONTACT={email:'huzaifatajammul7@gmail.com',phoneDisplay:'+92 325 8110049',tel:'tel:+923258110049',whatsapp:'https://wa.me/923258110049'}
 export function Logo(){return <Link to="/" className="flex items-center gap-2.5">
   <span className="pulse-dot flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white"><CloudRain/></span>
   <span className="leading-none"><span className="block font-display text-lg font-extrabold tracking-tight">RAINROUTE</span>
@@ -34,6 +36,7 @@ export function Layout(){
     socket.on('notification:new',(n:any)=>{qc.invalidateQueries({queryKey:['notifications']});show(n?.title||n?.message||'You have a new notification.')})
     return ()=>{socket.disconnect();clearInterval(poll);clearInterval(healthTimer)}
   },[qc,user?._id])
+  const links=user?memberLinks:guestLinks
   const roleLink:[string,string,any]|null=user?.role==='field-officer'?['/officer','Officer',Siren]:(user?.role==='admin'||user?.role==='super-admin')?['/admin','Admin',Shield]:null
   return <div className="rain-bg min-h-screen">
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050b18]/85 backdrop-blur-xl">
@@ -67,16 +70,23 @@ export function Layout(){
       <button className="ml-auto" onClick={()=>setBanner(null)} aria-label="Dismiss"><X size={16}/></button></div></motion.div>}</AnimatePresence>
     <Outlet/>
     <footer className="mt-16 border-t border-white/10 bg-black/30">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-5 lg:px-8">
         <div className="md:col-span-2"><Logo/><p className="mt-4 max-w-md text-sm text-slate-400">Know the danger before you reach it. Community-powered waterlogging, drainage and flooding intelligence for Karachi.</p>
         <p className="mt-3 text-xs text-slate-500">Unknown areas are not automatically safe. Always judge conditions on the ground.</p></div>
         <div><h4 className="font-display font-bold">Explore</h4><ul className="mt-3 space-y-2 text-sm text-slate-400">
-          {links.slice(1,5).map(([to,l])=><li key={to}><Link className="hover:text-cyan-300" to={to}>{l}</Link></li>)}</ul></div>
+          {(user?memberLinks.slice(1,5):[['/how-it-works','How it works'],['/about','About'],['/contact','Contact'],['/register','Create account']]).map(([to,l])=><li key={to}><Link className="hover:text-cyan-300" to={to}>{l}</Link></li>)}</ul></div>
+        <div><h4 className="font-display font-bold">Contact</h4><ul className="mt-3 space-y-2.5 text-sm text-slate-400">
+          <li><a className="flex items-center gap-2 break-all hover:text-cyan-300" href={`mailto:${CONTACT.email}`}><Mail size={15} className="shrink-0 text-cyan-300"/>{CONTACT.email}</a></li>
+          <li><a className="flex items-center gap-2 hover:text-cyan-300" href={CONTACT.tel}><Phone size={15} className="shrink-0 text-cyan-300"/>{CONTACT.phoneDisplay}</a></li>
+          <li><a className="flex items-center gap-2 hover:text-cyan-300" href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} className="shrink-0 text-emerald-400"/>WhatsApp chat</a></li></ul></div>
         <div><h4 className="font-display font-bold">Platform</h4><ul className="mt-3 space-y-2 text-sm text-slate-400">
           <li><Link className="hover:text-cyan-300" to="/how-it-works">How it works</Link></li><li><Link className="hover:text-cyan-300" to="/about">About</Link></li>
           <li><Link className="hover:text-cyan-300" to="/contact">Contact</Link></li><li><Link className="hover:text-cyan-300" to="/register">Join the community</Link></li></ul></div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-slate-500">© {new Date().getFullYear()} RainRoute Karachi · Map data © OpenStreetMap contributors · Simulated demo reports are always labeled.</div>
     </footer>
+    <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with RainRoute Karachi on WhatsApp"
+      className="fixed bottom-5 right-5 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-[0_12px_32px_rgba(37,211,102,.45)] transition-transform duration-200 hover:scale-110 active:scale-95">
+      <MessageCircle size={27}/></a>
   </div>
 }

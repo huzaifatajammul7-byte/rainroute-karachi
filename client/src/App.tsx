@@ -23,10 +23,10 @@ function Guard({children,roles}:{children:any;roles?:string[]}){
 export default function App(){
   return <Routes><Route element={<Layout/>}>
     <Route path="/" element={<Home/>}/>
-    <Route path="/map" element={<MapPage/>}/>
-    <Route path="/reports" element={<ReportsPage/>}/>
-    <Route path="/reports/:id" element={<ReportDetail/>}/>
-    <Route path="/routes" element={<RoutesPage/>}/>
+    <Route path="/map" element={<Guard><MapPage/></Guard>}/>
+    <Route path="/reports" element={<Guard><ReportsPage/></Guard>}/>
+    <Route path="/reports/:id" element={<Guard><ReportDetail/></Guard>}/>
+    <Route path="/routes" element={<Guard><RoutesPage/></Guard>}/>
     <Route path="/how-it-works" element={<HowItWorks/>}/>
     <Route path="/about" element={<About/>}/>
     <Route path="/contact" element={<Contact/>}/>

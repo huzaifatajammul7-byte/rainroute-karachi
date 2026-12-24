@@ -4,7 +4,8 @@ import {useMutation,useQueryClient} from '@tanstack/react-query'
 import {useForm} from 'react-hook-form'
 import {zodResolver} from '@hookform/resolvers/zod'
 import {z} from 'zod'
-import {Route,LocateFixed,AlertTriangle,Bookmark,Car,Bike,Footprints,Bus,Clock,Ruler,ShieldAlert} from 'lucide-react'
+import {Route,LocateFixed,AlertTriangle,Bookmark,Car,Bike,Footprints,Bus,Clock,Ruler,ShieldAlert,Eye,EyeOff,Map,Camera,CheckCircle2,MessageCircle,Lock} from 'lucide-react'
+import {Logo,CONTACT} from '../components/Layout'
 import {api} from '../services/api'
 import {Page,SectionTitle,ErrorState,Badge} from '../components/ui'
 import {ReportsMap} from '../components/Map'
@@ -81,6 +82,45 @@ export function RoutesPage(){
   </Page>
 }
 
+
+function PasswordField({label,autoComplete,register,error,hint}:{label:string;autoComplete:string;register:any;error?:any;hint?:string}){
+  const [show,setShow]=useState(false)
+  return <div><label className="label">{label}</label>
+    <div className="relative"><input className="input pr-11" type={show?'text':'password'} autoComplete={autoComplete} {...register}/>
+      <button type="button" onClick={()=>setShow(!show)} aria-label={show?'Hide password':'Show password'}
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white">
+        {show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>
+    {hint&&!error&&<p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
+    {error&&<p className="mt-1 text-xs text-red-300">{String(error.message)}</p>}</div>
+}
+function AuthShell({eyebrow,title,text,children}:{eyebrow:string;title:string;text:string;children:any}){
+  return <Page><div className="mx-auto grid max-w-5xl items-stretch gap-6 py-4 lg:grid-cols-2">
+    <div className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 p-9 lg:flex lg:flex-col">
+      <div className="pointer-events-none absolute inset-0 opacity-50" style={{background:'radial-gradient(420px 220px at 85% 10%,rgba(255,255,255,.35),transparent),radial-gradient(360px 200px at 10% 90%,rgba(2,20,50,.45),transparent)'}}/>
+      <div className="relative"><Logo/>
+        <h2 className="mt-10 font-display text-4xl font-extrabold leading-tight">Know the danger before you reach it.</h2>
+        <p className="mt-3 max-w-sm text-blue-100">The live hazard map, reports and route planner open inside your account.</p>
+        <ul className="mt-8 space-y-3.5 text-sm font-medium">{[
+          [Map,'Live map of waterlogged roads & blocked drains'],
+          [Camera,'Report hazards with photo + AI analysis'],
+          [Route,'Hazard-aware route comparisons before you travel'],
+          [CheckCircle2,'Community verification you can trust'],
+        ].map(([Icon,t]:any)=><li key={t} className="flex items-center gap-3">
+          <span className="inline-flex rounded-xl bg-white/15 p-2.5"><Icon size={17}/></span>{t}</li>)}</ul></div>
+      <p className="relative mt-auto flex items-center gap-2 pt-10 text-xs text-blue-100/80"><Lock size={14}/>Your account is protected with encrypted passwords and role-based access.</p>
+    </div>
+    <div className="mx-auto w-full max-w-md lg:max-w-none">
+      <div className="mb-5 flex justify-center lg:hidden"><Logo/></div>
+      <SectionTitle eyebrow={eyebrow} title={title} text={text}/>
+      {children}
+      <p className="mt-5 text-center text-sm text-slate-400">Need help?{' '}
+        <a className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline" href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
+        <MessageCircle size={15}/>WhatsApp {CONTACT.phoneDisplay}</a>{' '}or email{' '}
+        <a className="font-bold text-cyan-300 hover:underline" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></p>
+    </div>
+  </div></Page>
+}
+
 const loginSchema=z.object({email:z.string().email('Enter a valid email'),password:z.string().min(6,'At least 6 characters')})
 const DEMO=[['Citizen','citizen@rainroute.pk'],['Field officer','officer@rainroute.pk'],['Admin','admin@rainroute.pk']]
 export function Login(){
@@ -89,26 +129,24 @@ export function Login(){
   const submit=async(v:any)=>{setErr('');try{const u=await login(v.email,v.password)
     nav((loc.state as any)?.from||(u.role==='field-officer'?'/officer':(u.role==='admin'||u.role==='super-admin')?'/admin':'/dashboard'))}
     catch(e:any){setErr(e.message)}}
-  return <Page><div className="mx-auto max-w-md">
-    <SectionTitle eyebrow="Welcome back" title="Log in to RainRoute"/>
-    <form onSubmit={handleSubmit(submit)} className="glass space-y-4 rounded-3xl p-6" noValidate>
-      <div><label className="label">Email</label><input className="input" type="email" autoComplete="email" {...register('email')}/>
+  return <AuthShell eyebrow="Welcome back" title="Log in to RainRoute" text="Open the live map, your reports and safer routes.">
+    <form onSubmit={handleSubmit(submit)} className="glass space-y-4 rounded-3xl p-6 shadow-glow" noValidate>
+      <div><label className="label">Email</label><input className="input" type="email" autoComplete="email" placeholder="you@example.com" {...register('email')}/>
         {errors.email&&<p className="mt-1 text-xs text-red-300">{String(errors.email.message)}</p>}</div>
-      <div><label className="label">Password</label><input className="input" type="password" autoComplete="current-password" {...register('password')}/>
-        {errors.password&&<p className="mt-1 text-xs text-red-300">{String(errors.password.message)}</p>}</div>
+      <PasswordField label="Password" autoComplete="current-password" register={register('password')} error={errors.password}/>
       {err&&<p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-200">{err}</p>}
-      <button className="btn btn-primary w-full !py-3" disabled={isSubmitting}>{isSubmitting?'Logging in…':'Log in'}</button>
-      <p className="text-center text-sm text-slate-400">New here? <Link className="font-bold text-cyan-300" to="/register">Create an account</Link></p>
+      <button className="btn btn-primary w-full !py-3.5 text-base" disabled={isSubmitting}>{isSubmitting?'Logging in…':'Log in'}</button>
+      <p className="text-center text-sm text-slate-400">New here? <Link className="font-bold text-cyan-300 hover:underline" to="/register">Create a free account</Link></p>
     </form>
     <div className="glass mt-4 rounded-2xl p-5"><h3 className="text-sm font-bold">Demo accounts <span className="font-normal text-slate-400">(after running the backend seed)</span></h3>
       <div className="mt-3 flex flex-wrap gap-2">{DEMO.map(([l,email])=>
         <button key={email} className="btn btn-ghost !py-2 text-sm" onClick={()=>{setValue('email',email);setValue('password','RainRoute123!')}}>{l}</button>)}</div>
       <p className="mt-2 text-xs text-slate-500">Quick-fill sets the email + password <code>RainRoute123!</code> — then press Log in.</p></div>
-  </div></Page>
+  </AuthShell>
 }
 
 const regSchema=z.object({name:z.string().min(2,'Enter your name'),email:z.string().email('Enter a valid email'),
-  password:z.string().min(8,'At least 8 characters'),phone:z.string().optional(),area:z.string().optional()})
+  password:z.string().min(8,'At least 8 characters').regex(/[A-Za-z]/,'Include at least one letter').regex(/[0-9]/,'Include at least one number'),phone:z.string().optional(),area:z.string().optional()})
 export function Register(){
   const {register:doRegister}=useAuth();const nav=useNavigate();const [err,setErr]=useState('')
   const {register,handleSubmit,formState:{errors,isSubmitting}}=useForm({resolver:zodResolver(regSchema)})
@@ -116,14 +154,15 @@ export function Register(){
   const field=(name:string,lbl:string,type='text',auto='')=><div><label className="label">{lbl}</label>
     <input className="input" type={type} autoComplete={auto} {...register(name as any)}/>
     {(errors as any)[name]&&<p className="mt-1 text-xs text-red-300">{String((errors as any)[name].message)}</p>}</div>
-  return <Page><div className="mx-auto max-w-md"><SectionTitle eyebrow="Join the community" title="Create your account"
-    text="Report hazards, verify neighbors' reports and save safer routes."/>
-    <form onSubmit={handleSubmit(submit)} className="glass space-y-4 rounded-3xl p-6" noValidate>
+  return <AuthShell eyebrow="Join the community" title="Create your account"
+    text="Report hazards, verify neighbors' reports and save safer routes — free forever.">
+    <form onSubmit={handleSubmit(submit)} className="glass space-y-4 rounded-3xl p-6 shadow-glow" noValidate>
       {field('name','Full name','text','name')}{field('email','Email','email','email')}
-      {field('password','Password','password','new-password')}
+      <PasswordField label="Password" autoComplete="new-password" register={register('password')} error={errors.password}
+        hint="At least 8 characters with a letter and a number."/>
       <div className="grid grid-cols-2 gap-3">{field('phone','Phone (optional)','tel','tel')}{field('area','Your area (optional)')}</div>
       {err&&<p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-200">{err}</p>}
-      <button className="btn btn-primary w-full !py-3" disabled={isSubmitting}>{isSubmitting?'Creating account…':'Create account'}</button>
-      <p className="text-center text-sm text-slate-400">Already registered? <Link className="font-bold text-cyan-300" to="/login">Log in</Link></p>
-    </form></div></Page>
+      <button className="btn btn-primary w-full !py-3.5 text-base" disabled={isSubmitting}>{isSubmitting?'Creating account…':'Create free account'}</button>
+      <p className="text-center text-sm text-slate-400">Already registered? <Link className="font-bold text-cyan-300 hover:underline" to="/login">Log in</Link></p>
+    </form></AuthShell>
 }

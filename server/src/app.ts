@@ -12,8 +12,17 @@ import { uploadDir } from './services/uploads';
 
 export const createApp = () => {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: { action: 'deny' },
+      noSniff: true,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      hsts: { maxAge: 63072000, includeSubDomains: true },
+    }),
+  );
   app.use(
     cors({
       origin: (origin, cb) => {
@@ -25,7 +34,24 @@ export const createApp = () => {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '1mb' }));
+  // NoSQL-injection guard: strip $-prefixed / dotted keys from client input.
+  const sanitize = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(sanitize);
+    if (v && typeof v === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+        if (k.startsWith('$') || k.includes('.')) continue;
+        out[k] = sanitize(val);
+      }
+      return out;
+    }
+    return v;
+  };
+  app.use((req, _res, next) => {
+    if (req.body) req.body = sanitize(req.body);
+    next();
+  });
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(cookieParser());
 
